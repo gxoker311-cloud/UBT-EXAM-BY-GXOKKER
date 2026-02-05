@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Gxoker စနစ်သစ်UBTအတန်း</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Montserrat:wght@400;700&family=Pyidaungsu:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #00d2ff; --secondary: #3a7bd5; --success: #00ff87; --danger: #ff0055; --dark: #0f172a; }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Montserrat', 'Pyidaungsu', sans-serif; }
+        body { background: var(--dark); margin: 0; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; color: #fff; }
+
+        .train-container { background: #ffd700; color: #000; height: 32px; display: flex; align-items: center; border-bottom: 2px solid #000; overflow: hidden; position: relative; z-index: 100; flex-shrink: 0; }
+        .train-text { position: absolute; white-space: nowrap; animation: trainRun 15s linear infinite; font-weight: 800; font-size: 14px; text-transform: uppercase; }
+        @keyframes trainRun { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+
+        #login-screen { position: fixed; inset: 0; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); z-index: 5000; display: flex; align-items: center; justify-content: center; padding: 15px; }
+        .login-card { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(15px); width: 100%; max-width: 550px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 25px 50px rgba(0,0,0,0.5); overflow: hidden; }
+        .login-header { background: linear-gradient(90deg, var(--primary), var(--secondary)); padding: 25px; text-align: center; font-family: 'Orbitron', sans-serif; font-weight: bold; font-size: 20px; text-transform: uppercase; letter-spacing: 2px; }
+        .login-split { display: flex; flex-wrap: wrap; padding: 20px; gap: 20px; }
+        .login-left { flex: 1.2; min-width: 250px; }
+        .login-right { flex: 0.8; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(0,0,0,0.2); border-radius: 15px; padding: 20px; border: 1px dashed rgba(255,255,255,0.2); }
+        .profile-preview { width: 120px; height: 140px; border-radius: 12px; border: 2px solid var(--primary); object-fit: cover; background: #1e293b; margin-bottom: 15px; }
+        .u-input { width: 100%; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); border-radius: 10px; color: #fff; margin: 8px 0 15px; outline: none; }
+        .upload-label { background: var(--secondary); color: white; padding: 10px 18px; border-radius: 8px; cursor: pointer; font-size: 11px; font-weight: bold; }
+        .btn-start { background: linear-gradient(90deg, #00ff87, #60efff); color: #000; border: none; padding: 20px; cursor: pointer; font-weight: 800; font-size: 18px; width: 100%; text-transform: uppercase; }
+
+        #exam-screen { display: none; flex-direction: column; height: 100dvh; background: #fff; color: #000; }
+        .ubt-header { display: flex; background: #1e293b; color: #fff; height: 48px; flex-shrink: 0; }
+        .h-box { flex: 1; border-right: 1px solid #334155; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 11px; }
+
+        .main-view { display: flex; flex: 1; overflow: hidden; padding: 10px; gap: 10px; }
+        .glow-wrap { position: relative; flex: 1; display: flex; flex-direction: column; border-radius: 20px; padding: 3px; background: #f1f5f9; overflow: hidden; }
+        .q-pane { position: relative; z-index: 1; flex: 1; padding: 15px; overflow-y: auto; border-radius: 17px; background: white; }
+        .a-pane { position: relative; z-index: 1; flex: 1; padding: 10px; overflow-y: auto; background: #fff; border-radius: 17px; display: flex; flex-direction: column; gap: 8px; }
+
+        .ans-item { display: flex; align-items: center; padding: 12px; border: 2px solid #e2e8f0; border-radius: 10px; cursor: pointer; transition: 0.2s; font-size: 14px; }
+        .ans-item.selected { background: #3a7bd5; border-color: #00d2ff; color: #fff; }
+        .ans-num { width: 24px; height: 24px; border: 2px solid #475569; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 10px; flex-shrink: 0; font-weight: bold; font-size: 12px; }
+
+        .ubt-footer { display: flex; height: 55px; background: #0f172a; flex-shrink: 0; }
+        .f-btn { flex: 1; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: bold; font-size: 13px; border-right: 1px solid #1e293b; }
+
+        #result-screen { position: fixed; inset: 0; background: #0f172a; z-index: 7000; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+        .cert-card { background: #fff; padding: 30px; border-radius: 30px; width: 100%; max-width: 450px; text-align: center; color: #000; border-top: 10px solid var(--secondary); }
+        .res-photo { width: 110px; height: 130px; border-radius: 12px; border: 3px solid var(--secondary); object-fit: cover; margin-bottom: 10px; }
+        .stamp { font-size: 50px; font-weight: 900; margin: 10px 0; font-family: 'Orbitron', sans-serif; letter-spacing: 5px; }
+        .pass { color: var(--success); } .fail { color: var(--danger); }
+        .review-box { margin-top: 20px; text-align: left; max-height: 180px; overflow-y: auto; border: 1px solid #e2e8f0; padding: 15px; border-radius: 15px; font-size: 14px; background: #f8fafc; }
+
+        .grammar-display-box { background: #f0f4f8; padding: 15px; border-radius: 12px; margin-top: 10px; border-left: 5px solid var(--secondary); }
+        .dialogue { font-size: 17px; line-height: 2; color: #1e293b; }
+        .q-title { font-size: 15px; color: #64748b; font-weight: bold; margin-bottom: 10px; }
+
+        @media (max-width: 768px) { .main-view { flex-direction: column; } }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-card">
+            <div class="login-header">Gxoker စနစ်သစ်UBTအတန်း</div>
+            <div class="login-split">
+                <div class="login-left">
+                    <label style="font-size:11px; font-weight:bold; color:var(--primary);">FULL NAME</label>
+                    <input type="text" id="c-name" class="u-input" placeholder="Enter name">
+                    <label style="font-size:11px; font-weight:bold; color:var(--primary);">စာမေးပွဲခေါင်းစဉ်</label>
+                    <select id="c-job" class="u-input">
+                        <option>သဒ္ဒါသီးသန့်မေးခွန်း</option>
+                    </select>
+                </div>
+                <div class="login-right">
+                    <img id="img-prev" src="https://i.imgur.com/edHMTVH.jpeg" class="profile-preview">
+                    <label for="file-input" class="upload-label">UPLOAD PHOTO</label>
+                    <input type="file" id="file-input" accept="image/*" style="display:none;">
+                </div>
+            </div>
+            <button id="start-btn" class="btn-start">CONFIRM & START</button>
+        </div>
+    </div>
+
+    <div id="exam-screen">
+        <div class="ubt-header">
+            <div class="h-box" id="d-name">NAME</div>
+            <div class="h-box" id="d-job">SECTOR</div>
+            <div class="h-box">REM: <span id="rem-count">20</span></div>
+            <div class="h-box" id="timer-val" style="color:var(--primary);">20:00</div>
+        </div>
+        <div class="train-container">
+            <div class="train-text">Gxoker စနစ်သစ် UBT ——— ကျောင်းသားအားလုံး Eps စာမေးပွဲမှာ အမှတ်အပြည့်နဲ့အောင်ပါစေ။——— </div>
+        </div>
+        <div class="main-view">
+            <div class="glow-wrap"><div class="q-pane" id="q-content"></div></div>
+            <div class="glow-wrap"><div class="a-pane" id="ans-list"></div></div>
+        </div>
+        <div class="ubt-footer">
+            <div class="f-btn" onclick="step(-1)">PREVIOUS</div>
+            <div class="f-btn" onclick="openGrid()" style="color:var(--primary);">LIST</div>
+            <div class="f-btn" onclick="step(1)">NEXT</div>
+            <div class="f-btn" id="sub-btn" style="background:var(--danger);">FINISH</div>
+        </div>
+    </div>
+
+    <div id="result-screen">
+        <div class="cert-card">
+            <img id="r-photo" class="res-photo" src="">
+            <div style="font-size: 20px; font-weight: bold; color: #1e293b;" id="r-name">NAME</div>
+            <hr style="border: 0; border-top: 1px solid #eee; margin: 15px 0;">
+            <div id="pass-fail-tag" class="stamp">PASS</div>
+            <div style="font-size: 45px; font-weight: bold; color: #0f172a;" id="res-score">0</div>
+            <div id="r-stats" style="font-weight: bold; color: #64748b;">Correct: 0/20</div>
+            <div class="review-box" id="review-content"></div>
+            <button class="btn-start" style="margin-top:20px; border-radius:15px; padding: 15px;" onclick="location.reload()">RE-TAKE TEST</button>
+        </div>
+    </div>
+
+<script>
+    const questions = [
+        { q: "가: 어제 왜 전화를 안 받았어요?<br>나: 공부를 ( ) 전화를 못 들었어요.", a: ["하느라고", "하려고", "하는 바람에", "한 적이 있어서"], c: 0 },
+        { q: "가: 오늘 날씨가 참 좋네요.<br>나: 네, 날씨가 ( ) 가까운 공원에 산책하러 갈까요?", a: ["좋아서", "좋으니까", "좋기 때문에", "좋지만"], c: 1 },
+        { q: "가: 한국 음식 중에서 무엇을 가장 좋아해요?<br>나: 저는 비빔밥을 자주 ( ).", a: ["먹는 편이에요", "먹으러 가요", "먹어 봤어요", "먹어야 해요"], c: 0 },
+        { q: "가: 주말에 계획이 있어요?<br>나: 친구하고 영화를 ( ) 시내에 가기로 했어요.", a: ["보러", "보니까", "보느라고", "보지만"], c: 0 },
+        { q: "가: 여기에서 담배를 ( )?<br>나: 아니요, 여기는 금연 구역이에요. 밖으로 나가셔야 해요.", a: ["피워야 해요", "피우면 안 돼요", "피울 수 있어요", "피운 적이 있어요"], c: 1 },
+        { q: "가: 한국어 공부가 재미있어요?<br>나: 네, 재미있( ) 단어가 너무 많아서 조금 어려워요.", a: ["거나", "지만", "으니까", "려고"], c: 1 },
+        { q: "가: 내일 시험이 있는데 공부 많이 했어요?<br>나: 아니요, 어제 잠을 자는 ( ) 공부를 하나도 못 했어요.", a: ["바람에", "고자", "느라고", "니까"], c: 0 },
+        { q: "가: 감기에 걸려서 목이 너무 아파요.<br>나: 그럼 오늘은 일찍 쉬고 약을 ( ).", a: ["먹어야 해요", "먹을 수 없어요", "먹는 편이에요", "먹으려고 해요"], c: 0 },
+        { q: "가: 이번 방학에 뭐 할 거예요?<br>나: 돈을 ( ) 아르바이트를 시작했어요.", a: ["모으러", "모으려고", "모으느라고", "모으기 때문에"], c: 1 },
+        { q: "가: 김치찌개를 만들 ( )?<br>나: 네, 집에서 몇 번 만들어 봤어요.", a: ["줄 알아요", "수 없어요", "어야 해요", "면 안 돼요"], c: 0 },
+        { q: "가: 수영을 할 수 있어요?<br>나: 아니요, 수영을 ( ).", a: ["배운 적이 없어요", "배워야 해요", "배우는 편이에요", "배우려고 해요"], c: 0 },
+        { q: "가: 도서관에 가기 ( ) 숙제를 끝내고 싶어요.<br>나: 그럼 지금 빨리 시작하세요.", a: ["전에", " 후에", " 때문에", " 려고"], c: 0 },
+        { q: "가: 배가 많이 고파요?<br>나: 아침을 안 ( ) 배가 너무 고프네요.", a: ["먹으러", "먹어서", "먹으려고", "먹는 바람에"], c: 1 },
+        { q: "가: 버스보다 지하철이 더 ( ).<br>나: 맞아요. 지하철이 차도 안 막히고 빨라요.", a: ["빠른 편이에요", "빠르기 때문에", "빠를 수 있어요", "빠르려고 해요"], c: 0 },
+        { q: "가: 이 옷을 입고 파티에 가도 돼요?<br>나: 그 옷은 너무 작( ) 다른 옷을 입으세요.", a: ["으니까", "아서", "기 때문에", "지만"], c: 0 },
+        { q: "가: 운전을 ( )?<br>나: 네, 하지만 아직 서툴러요.", a: ["할 줄 알아요", "해야 해요", "하면 안 돼요", "한 적이 없어요"], c: 0 },
+        { q: "가: 요리를 다 ( ) 설거지를 좀 도와주세요.<br>나: 네, 제가 할게요.", a: ["한 후에", "하기 전에", "하느라고", "하지만"], c: 0 },
+        { q: "가: 태권도를 ( )?<br>나: 네, 어렸을 때 조금 배웠어요.", a: ["배워 봤어요", "배워야 해요", "배울 수 없어요", "배우면 안 돼요"], c: 0 },
+        { q: "가: 한국 회사에서 일( ) 한국어를 공부해요.<br>나: 힘드시겠지만 화이팅하세요!", a: ["하러", "하려고", "하지만", "하느라고"], c: 1 },
+        { q: "가: 오늘 모임에 가요?<br>나: 가고 싶( ) 일이 많아서 못 갈 것 같아요.", a: ["지만", "거나", "아서", "니까"], c: 0 }
+    ];
+
+    let idx = 0, userAns = Array(20).fill(null), clock = 1200, timerId, userPhoto = "https://i.imgur.com/edHMTVH.jpeg";
+
+    document.getElementById('file-input').onchange = function(e) {
+        if (e.target.files && e.target.files[0]) {
+            const reader = new FileReader();
+            reader.onload = (event) => { userPhoto = event.target.result; document.getElementById('img-prev').src = userPhoto; };
+            reader.readAsDataURL(e.target.files[0]);
+        }
+    };
+
+    document.getElementById('start-btn').onclick = () => {
+        const nameInput = document.getElementById('c-name').value;
+        if(!nameInput) return alert("Please enter your name!");
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('exam-screen').style.display = 'flex';
+        document.getElementById('d-name').innerText = nameInput.toUpperCase();
+        document.getElementById('d-job').innerText = document.getElementById('c-job').value;
+        render();
+        timerId = setInterval(() => {
+            clock--;
+            let m = Math.floor(clock/60), s = clock%60;
+            document.getElementById('timer-val').innerText = `${m}:${s<10?'0':''}${s}`;
+            if(clock <= 0) finish();
+        }, 1000);
+    };
+
+    function render() {
+        const qData = questions[idx];
+        document.getElementById('q-content').innerHTML = `
+            <div class="q-title">[1~20] 빈칸에 들어갈 가장 알맞은 것을 고르십시오.</div>
+            <div style="font-size:14px; color:var(--secondary); margin-bottom:10px;">Question ${idx + 1}</div>
+            <div class="grammar-display-box">
+                <div class="dialogue">${qData.q}</div>
+            </div>`;
+        
+        document.getElementById('ans-list').innerHTML = qData.a.map((opt, i) => `
+            <div class="ans-item ${userAns[idx] === i ? 'selected' : ''}" onclick="pick(${i})">
+                <div class="ans-num">${i+1}</div><div class="ans-text">${opt}</div>
+            </div>`).join('');
+        document.getElementById('rem-count').innerText = 20 - userAns.filter(a => a !== null).length;
+    }
+
+    window.pick = (i) => { userAns[idx] = i; render(); };
+    window.step = (d) => { if(idx+d >= 0 && idx+d < questions.length) { idx += d; render(); } };
+
+    function finish() {
+        clearInterval(timerId);
+        let correct = userAns.filter((ans, i) => ans === questions[i].c).length;
+        let score = correct * 5;
+        document.getElementById('r-name').innerText = document.getElementById('c-name').value.toUpperCase();
+        document.getElementById('r-photo').src = userPhoto;
+        document.getElementById('res-score').innerText = score;
+        document.getElementById('r-stats').innerText = `Correct: ${correct} / 20`;
+
+        const tag = document.getElementById('pass-fail-tag');
+        if(score >= 85) { tag.innerText = "PASS"; tag.className = "stamp pass"; }
+        else { tag.innerText = "FAIL"; tag.className = "stamp fail"; }
+
+        document.getElementById('review-content').innerHTML = questions.map((q, i) => `
+            <div style="padding:10px; border-bottom:1px solid #eee; font-size:13px; color:${userAns[i] === q.c ? '#28a745' : '#dc3545'}">
+                Q${i+1}: ${userAns[i] === q.c ? '✓ Correct' : '✗ Wrong (Ans: ' + (q.c + 1) + ')'}
+            </div>`).join('');
+
+        document.getElementById('exam-screen').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'flex';
+    }
+
+    window.openGrid = () => {
+        let gridHtml = userAns.map((ans, i) => `
+            <div onclick="idx=${i};render();closeGrid();" style="padding:12px; border:1px solid #ddd; border-radius:8px; text-align:center; background:${ans!==null?'#3a7bd5':'#fff'}; color:${ans!==null?'#fff':'#000'}; font-weight:bold; cursor:pointer;">${i+1}</div>
+        `).join('');
+        const popup = document.createElement('div');
+        popup.id = "grid-popup";
+        popup.style = "position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:8000; display:flex; align-items:center; justify-content:center; padding:20px;";
+        popup.innerHTML = `<div style="background:#fff; padding:20px; border-radius:20px; width:100%; max-width:350px;">
+            <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:10px; margin-bottom:20px;">${gridHtml}</div>
+            <button onclick="closeGrid()" style="width:100%; padding:15px; border-radius:10px; border:none; background:var(--dark); color:#fff; font-weight:bold;">CLOSE</button>
+        </div>`;
+        document.body.appendChild(popup);
+    };
+    window.closeGrid = () => { document.getElementById('grid-popup').remove(); };
+    document.getElementById('sub-btn').onclick = () => { if(confirm("End test and see results?")) finish(); };
+</script>
+</body>
+                          </html>
+                                                            
